@@ -183,6 +183,57 @@
   .scoreline{font-size:1.4rem;margin:8px 0 16px;}
   .rowbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
 
+  /* ---------- cartoon buddy ---------- */
+  .char{display:inline-block;line-height:0;}
+  .char svg{display:block;overflow:visible;}
+  .char-bob{animation:cbob 3.2s ease-in-out infinite;transform-origin:bottom center;}
+  @keyframes cbob{0%,100%{transform:translateY(0) rotate(-2.5deg);}50%{transform:translateY(-11px) rotate(2.5deg);}}
+  .char-cheer{animation:ccheer .55s ease-in-out infinite;transform-origin:bottom center;}
+  @keyframes ccheer{0%,100%{transform:translateY(0) scale(1);}45%{transform:translateY(-17px) scale(1.05);}}
+  .char-oops{animation:coops 2.2s ease-in-out infinite;transform-origin:bottom center;}
+  @keyframes coops{0%,100%{transform:rotate(-4deg);}50%{transform:rotate(4deg);}}
+  .char .eyes{animation:cblink 4.5s infinite;transform-box:fill-box;transform-origin:center;}
+  @keyframes cblink{0%,92%,100%{transform:scaleY(1);}96%{transform:scaleY(.12);}}
+  .char .arm-wave{transform-box:fill-box;transform-origin:center;animation:cwave 1s ease-in-out infinite;}
+  @keyframes cwave{0%,100%{transform:rotate(12deg);}50%{transform:rotate(-26deg);}}
+  .bubble{
+    position:relative;display:inline-block;background:#fff;border:3px solid #ffd84d;
+    border-radius:18px;padding:8px 16px 9px;font-family:'Itim',cursive;font-size:1.12rem;
+    color:var(--ink);box-shadow:var(--shadow);margin-bottom:10px;
+  }
+  .bubble::after{content:"";position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);
+    border:8px solid transparent;border-top-color:#ffd84d;}
+  .quizbuddy{margin:-2px 0 4px;}
+
+  /* ---------- คะแนนสะสม ---------- */
+  .collect{background:linear-gradient(165deg,#fffdf6,#fff2cf);border:3px solid #ffdf95;}
+  .collect-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+  .lvl{display:flex;align-items:center;gap:9px;}
+  .lvl .ic{font-size:2.4rem;line-height:1;}
+  .lvl .lt{font-family:'Itim',cursive;line-height:1.15;text-align:left;}
+  .lvl .lt small{display:block;font-family:'Mali',sans-serif;font-size:.78rem;color:#a7986f;}
+  .lvl .lt b{font-size:1.32rem;color:var(--ink);}
+  .starbig{font-family:'Itim',cursive;font-size:1.5rem;color:var(--math-d);white-space:nowrap;}
+  .starbig b{font-size:2.2rem;}
+  .lvlbar{background:#efe3c2;border-radius:99px;height:18px;overflow:hidden;margin:12px 0 6px;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,.12);}
+  .lvlfill{height:100%;background:linear-gradient(90deg,#ffd84d,#ff9b3d);border-radius:99px;
+    transition:width .7s cubic-bezier(.3,1,.4,1);}
+  .lvlnote{font-size:.95rem;color:#9a8a72;}
+  .collect-stats{font-size:.92rem;color:#a7986f;margin-top:7px;
+    display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .resetbtn{border:none;background:none;color:#c9b88c;font-family:inherit;
+    font-size:.85rem;cursor:pointer;text-decoration:underline;padding:2px;}
+
+  /* ---------- คะแนนในหน้าผล ---------- */
+  .earned{font-family:'Itim',cursive;font-size:1.55rem;color:var(--math-d);margin:2px 0 4px;
+    animation:pop .6s .2s backwards;}
+  .earned b{font-size:2rem;}
+  .totalline{font-size:1.1rem;color:#7a6a55;margin-bottom:4px;}
+  .levelup{display:inline-block;background:#fff3cf;border:3px dashed var(--gold);
+    border-radius:16px;padding:8px 16px;font-family:'Itim',cursive;font-size:1.2rem;
+    color:#b9851a;margin:8px 0;animation:bounce .7s .4s backwards;}
+
   .votip{
     background:#fff4cf;border:3px solid #f4d97a;border-radius:20px;
     padding:14px 16px;margin-top:14px;font-size:1rem;line-height:1.6;color:#7a6326;
@@ -515,6 +566,30 @@ const SUBJECTS={
 };
 const ROUND=30;
 
+/* ========== คะแนนสะสม (เก็บถาวรด้วย localStorage) ========== */
+const STORE_KEY='hongrian_stats_v1';
+function getStats(){
+  let s={};
+  try{s=JSON.parse(localStorage.getItem(STORE_KEY))||{};}catch(e){}
+  return {stars:s.stars||0, correct:s.correct||0, rounds:s.rounds||0};
+}
+function saveStats(s){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(s));}catch(e){}
+}
+function resetStats(){
+  try{localStorage.removeItem(STORE_KEY);}catch(e){}
+}
+const LEVELS=[
+  {min:0,   name:'นักเรียนใหม่',  ic:'🐣'},
+  {min:15,  name:'ดาวรุ่ง',       ic:'⭐'},
+  {min:40,  name:'หนูน้อยเก่ง',   ic:'🌟'},
+  {min:80,  name:'สุดยอดนักเรียน', ic:'🏅'},
+  {min:140, name:'ยอดนักคิด',     ic:'🏆'},
+  {min:220, name:'อัจฉริยะน้อย',  ic:'👑'}
+];
+function levelFor(stars){let L=LEVELS[0];for(const l of LEVELS)if(stars>=l.min)L=l;return L;}
+function nextLevel(stars){for(const l of LEVELS)if(stars<l.min)return l;return null;}
+
 /* ========== STATE ========== */
 let state={};
 const app=document.getElementById('app');
@@ -534,13 +609,151 @@ const app=document.getElementById('app');
   }
 })();
 
+/* ========== CARTOON BUDDY — น้องม้าโพนี่ (original pony art) ========== */
+let _mid=0;
+function mascot(mood,size){
+  mood=mood||'idle'; size=size||140;
+  const cheer=mood==='cheer', oops=mood==='oops';
+  const u='m'+(++_mid)+'_';
+  const OL='#3b2a55', BLU='#a9d8ea', BLU2='#cae8f2',
+        A='#cf3f93', B='#7b4faa', P='#f6d29f', LV='#c79ad6',
+        MO='#6e3a52';
+  let face;
+  if(cheer){
+    face=`
+      <g fill="none" stroke="${OL}" stroke-width="6" stroke-linecap="round">
+        <path d="M80 110 q14 -17 28 0"/>
+        <path d="M126 110 q14 -17 28 0"/>
+      </g>
+      <path d="M100 134 q16 22 32 0 q-16 7 -32 0z" fill="${MO}"/>
+      <path d="M110 146 q6 9 12 0" fill="#ef7d93"/>
+      <path d="M170 66 l5 -13 l5 13 l13 5 l-13 5 l-5 13 l-5 -13 l-13 -5z" fill="#ffd84d" stroke="${OL}" stroke-width="2"/>`;
+  }else if(oops){
+    face=`
+      <g stroke="${OL}" stroke-width="4.5" stroke-linecap="round">
+        <line x1="78" y1="92" x2="100" y2="99"/>
+        <line x1="158" y1="92" x2="136" y2="99"/>
+      </g>
+      <g fill="${OL}"><circle cx="96" cy="110" r="8"/><circle cx="140" cy="110" r="8"/></g>
+      <circle cx="92" cy="106" r="3" fill="#fff"/><circle cx="136" cy="106" r="3" fill="#fff"/>
+      <ellipse cx="118" cy="142" rx="8" ry="9" fill="${MO}"/>`;
+  }else{
+    face=`
+      <g fill="none" stroke="${OL}" stroke-width="4.5" stroke-linecap="round">
+        <path d="M76 100 q-8 -1 -13 -7"/>
+        <path d="M160 100 q8 -1 13 -7"/>
+      </g>
+      <g class="eyes">
+        <ellipse cx="94" cy="108" rx="18" ry="22" fill="#fff" stroke="${OL}" stroke-width="4.5"/>
+        <ellipse cx="140" cy="108" rx="18" ry="22" fill="#fff" stroke="${OL}" stroke-width="4.5"/>
+        <ellipse cx="96" cy="111" rx="13.5" ry="17.5" fill="${B}"/>
+        <ellipse cx="142" cy="111" rx="13.5" ry="17.5" fill="${B}"/>
+        <ellipse cx="96" cy="119" rx="11" ry="8" fill="#cd80bb"/>
+        <ellipse cx="142" cy="119" rx="11" ry="8" fill="#cd80bb"/>
+        <circle cx="90" cy="103" r="5.5" fill="#fff"/>
+        <circle cx="136" cy="103" r="5.5" fill="#fff"/>
+        <circle cx="101" cy="117" r="3" fill="#fff"/>
+        <circle cx="147" cy="117" r="3" fill="#fff"/>
+      </g>
+      <path d="M112 122 q5 4 9 0" fill="none" stroke="${OL}" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M106 140 q10 8 20 0" fill="none" stroke="${OL}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  const dMane='M74 66 C 34 92 30 168 50 232 C 58 254 90 250 88 224 C 74 178 80 118 100 84 C 90 70 82 62 74 66 Z';
+  const dFore='M60 92 C 46 60 72 40 96 58 C 100 28 130 28 136 56 C 160 36 192 56 178 90 C 158 72 134 78 118 92 C 96 74 78 78 60 92 Z';
+  const dTail='M156 150 C 200 142 222 180 212 222 C 207 246 186 252 176 244 C 192 230 188 196 168 178 C 160 168 156 158 156 150 Z';
+  const dWing='M102 154 C 82 138 60 150 66 174 C 70 190 86 198 100 190 C 94 180 98 164 102 154 Z';
+  return `<svg viewBox="0 0 230 252" width="${size}" height="${size*252/230}" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <clipPath id="${u}fc"><path d="${dFore}"/></clipPath>
+      <clipPath id="${u}mb"><path d="${dMane}"/></clipPath>
+      <clipPath id="${u}tl"><path d="${dTail}"/></clipPath>
+    </defs>
+    <ellipse cx="118" cy="247" rx="74" ry="12" fill="${OL}" opacity=".12"/>
+    <path d="${dTail}" fill="${A}"/>
+    <g clip-path="url(#${u}tl)">
+      <path d="M162 158 C 198 178 206 218 192 244" stroke="${B}" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M156 152 C 180 172 186 206 180 232" stroke="${P}" stroke-width="11" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="${dTail}" fill="none" stroke="${OL}" stroke-width="4.5"/>
+    <path d="${dMane}" fill="${A}"/>
+    <g clip-path="url(#${u}mb)">
+      <path d="M58 92 C 44 150 52 208 66 240" stroke="${B}" stroke-width="17" fill="none" stroke-linecap="round"/>
+      <path d="M82 96 C 72 152 76 206 84 232" stroke="${P}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="${dMane}" fill="none" stroke="${OL}" stroke-width="4.5"/>
+    <g>
+      <rect x="65" y="198" width="22" height="46" rx="11" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+      <rect x="89" y="200" width="22" height="44" rx="11" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+      <rect x="117" y="200" width="22" height="44" rx="11" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+      <rect x="141" y="198" width="22" height="46" rx="11" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+      <ellipse cx="76" cy="242" rx="12" ry="7" fill="#8a6fae"/>
+      <ellipse cx="100" cy="241" rx="12" ry="7" fill="#8a6fae"/>
+      <ellipse cx="128" cy="241" rx="12" ry="7" fill="#8a6fae"/>
+      <ellipse cx="152" cy="242" rx="12" ry="7" fill="#8a6fae"/>
+    </g>
+    <ellipse cx="112" cy="182" rx="58" ry="47" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+    <ellipse cx="116" cy="102" rx="61" ry="58" fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+    <path d="${dWing}" fill="${BLU2}" stroke="${OL}" stroke-width="4"/>
+    <path d="M94 162 C 84 161 78 168 74 178 M96 172 C 88 172 84 177 81 184"
+          fill="none" stroke="${OL}" stroke-width="3"/>
+    <path d="M70 76 C 62 48 80 38 94 56 C 100 66 98 80 92 88 C 82 88 74 84 70 76 Z"
+          fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+    <path d="M162 76 C 170 48 152 38 138 56 C 132 66 134 80 140 88 C 150 88 158 84 162 76 Z"
+          fill="${BLU}" stroke="${OL}" stroke-width="4.5"/>
+    <path d="M78 70 C 74 56 82 50 89 58 C 92 64 91 72 88 78 C 84 77 80 74 78 70 Z" fill="${BLU2}"/>
+    <path d="M154 70 C 158 56 150 50 143 58 C 140 64 141 72 144 78 C 148 77 152 74 154 70 Z" fill="${BLU2}"/>
+    <path d="${dFore}" fill="${A}"/>
+    <g clip-path="url(#${u}fc)">
+      <path d="M64 92 C 92 70 120 78 152 92" stroke="${P}" stroke-width="15" fill="none" stroke-linecap="round"/>
+      <path d="M60 101 C 92 81 122 87 158 101" stroke="${LV}" stroke-width="12" fill="none" stroke-linecap="round"/>
+    </g>
+    <path d="${dFore}" fill="none" stroke="${OL}" stroke-width="4.5"/>
+    <ellipse cx="116" cy="129" rx="27" ry="20" fill="${BLU2}" opacity=".65"/>
+    <ellipse cx="74" cy="124" rx="11" ry="8" fill="#f4a6c4" opacity=".7"/>
+    <ellipse cx="160" cy="124" rx="11" ry="8" fill="#f4a6c4" opacity=".7"/>
+    ${face}
+  </svg>`;
+}
+function buddy(mood,size,extra){
+  const anim=mood==='cheer'?'char-cheer':mood==='oops'?'char-oops':'char-bob';
+  return `<div class="char ${anim} ${extra||''}" id="buddy">${mascot(mood,size)}</div>`;
+}
+
+function collectPanel(){
+  const st=getStats();
+  const lvl=levelFor(st.stars), nx=nextLevel(st.stars);
+  let pct,note;
+  if(nx){
+    pct=Math.round((st.stars-lvl.min)/(nx.min-lvl.min)*100);
+    note=`อีก <b>${nx.min-st.stars}</b> ดาว ถึงระดับ ${nx.ic} ${nx.name}`;
+  }else{ pct=100; note='เก่งสุด ๆ ไปเลย! 🎉 ระดับสูงสุดแล้ว'; }
+  return `
+    <div class="panel collect">
+      <div class="collect-top">
+        <div class="lvl">
+          <span class="ic">${lvl.ic}</span>
+          <span class="lt"><small>ระดับของหนู</small><b>${lvl.name}</b></span>
+        </div>
+        <div class="starbig">⭐ <b>${st.stars}</b></div>
+      </div>
+      <div class="lvlbar"><div class="lvlfill" style="width:${pct}%"></div></div>
+      <div class="lvlnote">${note}</div>
+      <div class="collect-stats">
+        <span>🎮 เล่นไปแล้ว ${st.rounds} รอบ</span>
+        <span>✅ ตอบถูกรวม ${st.correct} ข้อ</span>
+      </div>
+      ${st.rounds?'<div style="text-align:right;margin-top:5px"><button class="resetbtn" id="reset">ล้างคะแนนสะสม</button></div>':''}
+    </div>`;
+}
+
 /* ========== SCREENS ========== */
 function renderHome(){
   state={screen:'home'};
   app.innerHTML=`
     <div class="screen">
       <div class="hero">
-        <div class="mascot">🦉</div>
+        <div class="bubble">สวัสดีจ้า! มาเล่นกับน้องโพนี่กันเถอะ 🦄</div><br>
+        ${buddy('happy',150)}
         <h1>ห้องเรียนหรรษา</h1>
         <p>แบบฝึกหัดอนุบาล 2 · เลือกวิชาที่อยากเล่นเลย!</p>
       </div>
@@ -552,9 +765,10 @@ function renderHome(){
             <span class="sub">${s.sub}</span>
           </button>`).join('')}
       </div>
+      ${collectPanel()}
       <div class="panel" style="text-align:center">
         <h2>🌟 เล่นยังไง?</h2>
-        <p style="color:#7a6a55">เลือกวิชา → เลือกแบบฝึกหัด → ตอบคำถาม 30 ข้อ<br>ฟังเสียงอ่านโจทย์ 🔊 แล้วตอบ · ตอบถูกได้ดาวสะสม 3 ดวง!</p>
+        <p style="color:#7a6a55">เลือกวิชา → เลือกแบบฝึกหัด → ตอบคำถาม 30 ข้อ<br>ฟังเสียงอ่านโจทย์ 🔊 แล้วตอบ · ตอบถูกได้ดาวสะสมเพิ่มขึ้นเรื่อย ๆ!</p>
       </div>
       <div class="votip hide" id="voicetip">
         <b>🔊 อยากให้มีเสียงอ่านภาษาไทย?</b>
@@ -565,6 +779,12 @@ function renderHome(){
     </div>`;
   document.querySelectorAll('.subj').forEach(b=>
     b.onclick=()=>{sndTap();renderSubject(b.dataset.subj);});
+  const rb=document.getElementById('reset');
+  if(rb)rb.onclick=()=>{
+    if(confirm('ล้างคะแนนสะสมทั้งหมด แล้วเริ่มนับใหม่จากศูนย์?')){
+      sndTap();resetStats();renderHome();
+    }
+  };
   updateVoiceTip();
 }
 function updateVoiceTip(){
@@ -631,6 +851,7 @@ function renderQuiz(){
       </div>
       <div class="card">
         <div class="qtag">${s.emo} ${q.tag} · ข้อ ${state.i}/${ROUND}</div>
+        ${buddy('idle',84,'quizbuddy')}
         <div class="prompt">${q.prompt}</div>
         <button class="speakbtn" id="replay">🔊 ฟังโจทย์อีกครั้ง</button>
         <div class="stage">${q.stage}</div>
@@ -701,6 +922,12 @@ function chooseAnswer(idx){
     speakSeq([{text:'ยังไม่ถูกนะ คำตอบที่ถูกคือ'},
               {text:correctSay,lang:q.choiceLang}]);
   }
+  const bd=document.getElementById('buddy');
+  if(bd){
+    const mood=correct?'cheer':'oops';
+    bd.className='char quizbuddy '+(correct?'char-cheer':'char-oops');
+    bd.innerHTML=mascot(mood,84);
+  }
   const nb=document.createElement('button');
   nb.className='nextbtn';
   nb.textContent = state.i>=ROUND ? '🏁 ดูผลคะแนน' : 'ข้อต่อไป ➡️';
@@ -717,18 +944,36 @@ function renderResult(){
   else if(stars===2){face='🎉';msg='เก่งมาก! ทำได้ดีจริง ๆ';}
   else if(stars===1){face='😊';msg='ดีมาก! ฝึกอีกนิดเก่งแน่';}
   else{face='💪';msg='ไม่เป็นไรนะ ลองใหม่อีกครั้ง!';}
+  /* สะสมคะแนนถาวร (นับครั้งเดียวต่อรอบ) */
+  if(!state.counted){
+    state.counted=true;
+    const before=getStats();
+    const oldLvl=levelFor(before.stars);
+    const after={stars:before.stars+stars, correct:before.correct+sc, rounds:before.rounds+1};
+    saveStats(after);
+    state.statBefore=before; state.statAfter=after;
+    state.leveledUp = levelFor(after.stars).name!==oldLvl.name;
+  }
+  const total=state.statAfter.stars;
+  const newLvl=levelFor(total);
+  const luBanner = state.leveledUp
+    ? `<div class="levelup">🎊 เลื่อนระดับเป็น ${newLvl.ic} ${newLvl.name}!</div>` : '';
   sndWin();
   stopSpeak();
-  setTimeout(()=>speakSeq([{text:msg+' ได้คะแนน '+sc+' จาก '+ROUND+' ข้อ'}]),500);
+  setTimeout(()=>speakSeq([{text:msg+' ได้ดาวเพิ่ม '+stars+' ดวง รวมเป็น '+total+' ดวง'
+    +(state.leveledUp?' เลื่อนระดับเป็น '+newLvl.name:'')}]),500);
   app.innerHTML=`
     <div class="screen">
       <div class="card result">
-        <div class="big">${face}</div>
-        <h2>${msg}</h2>
+        ${buddy(stars>0?'cheer':'oops',150)}
+        <h2>${face} ${msg}</h2>
         <div class="stars">
           ${[0,1,2].map(i=>`<span>${i<stars?'⭐':'☆'}</span>`).join('')}
         </div>
         <div class="scoreline">ได้คะแนน <b>${sc}</b> จาก <b>${ROUND}</b> ข้อ</div>
+        <div class="earned">ได้ดาวเพิ่ม <b>+${stars}</b> ⭐</div>
+        <div class="totalline">⭐ ดาวสะสมทั้งหมด <b>${total}</b> ดวง</div>
+        ${luBanner}
         <div class="rowbtn">
           <button class="nextbtn" id="again">🔄 เล่นอีกครั้ง</button>
           <button class="iconbtn" id="menu">📚 เลือกแบบอื่น</button>
