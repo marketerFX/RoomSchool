@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>ห้องเรียนหรรษา · แบบฝึกหัดอนุบาล 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&family=Itim&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#3a2d4a;
+    --paper:#fff8ee;
+    --math:#ff9b3d;   --math-d:#e8780f;
+    --thai:#ff6b8b;   --thai-d:#e23e63;
+    --eng:#3db4e8;    --eng-d:#1d8fc6;
+    --logic:#5fc36b;  --logic-d:#34a043;
+    --gold:#ffc83d;
+    --shadow:0 .5rem 0 rgba(0,0,0,.13);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    font-family:'Mali','Itim',-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 12%, #ffe2b0 0, transparent 38%),
+      radial-gradient(circle at 85% 18%, #ffc9d6 0, transparent 36%),
+      radial-gradient(circle at 50% 100%, #bfe6c4 0, transparent 50%),
+      #fff3df;
+    min-height:100%;
+    overflow-x:hidden;
+    -webkit-text-size-adjust:100%;
+  }
+  /* floating decoration */
+  .sky{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+  .sky span{position:absolute;font-size:2.6rem;opacity:.5;animation:bob 7s ease-in-out infinite;}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-8deg);}50%{transform:translateY(-22px) rotate(8deg);}}
+
+  #app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:18px 16px 48px;}
+
+  /* ---------- generic ---------- */
+  .screen{animation:pop .45s cubic-bezier(.2,.9,.3,1.4);}
+  @keyframes pop{from{opacity:0;transform:scale(.85) translateY(20px);}to{opacity:1;transform:none;}}
+
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .iconbtn{
+    border:none;background:#fff;border-radius:18px;padding:10px 14px;
+    font-family:inherit;font-size:1.1rem;font-weight:700;color:var(--ink);
+    box-shadow:var(--shadow);cursor:pointer;transition:transform .12s;
+  }
+  .iconbtn:active{transform:translateY(4px);box-shadow:0 .1rem 0 rgba(0,0,0,.13);}
+
+  /* ---------- home ---------- */
+  .hero{text-align:center;margin:6px 0 22px;}
+  .hero h1{
+    font-family:'Itim',cursive;font-size:clamp(2.1rem,8vw,3.1rem);line-height:1.1;
+    color:#fff;
+    text-shadow:0 3px 0 var(--thai-d),0 6px 0 rgba(0,0,0,.12);
+    letter-spacing:.5px;
+  }
+  .hero p{font-size:1.05rem;margin-top:6px;color:#7a6a55;}
+  .mascot{font-size:4.2rem;display:inline-block;animation:bob 3.5s ease-in-out infinite;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .subj{
+    border:none;border-radius:26px;padding:22px 14px 18px;cursor:pointer;
+    font-family:inherit;color:#fff;text-align:center;position:relative;
+    box-shadow:var(--shadow);transition:transform .14s;overflow:hidden;
+  }
+  .subj:active{transform:translateY(5px) scale(.99);}
+  .subj .emo{font-size:3.4rem;display:block;filter:drop-shadow(0 3px 2px rgba(0,0,0,.18));}
+  .subj .nm{display:block;font-size:1.5rem;font-weight:700;margin-top:6px;}
+  .subj .sub{display:block;font-size:.92rem;opacity:.92;margin-top:2px;}
+  .subj::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;
+    background:rgba(255,255,255,.18);top:-50px;right:-40px;}
+  .s-math{background:linear-gradient(160deg,#ffb05a,var(--math-d));}
+  .s-thai{background:linear-gradient(160deg,#ff8aa3,var(--thai-d));}
+  .s-eng{background:linear-gradient(160deg,#67c8f0,var(--eng-d));}
+  .s-logic{background:linear-gradient(160deg,#83d68c,var(--logic-d));}
+
+  .panel{background:#fff;border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-top:14px;}
+  .panel h2{font-family:'Itim',cursive;font-size:1.5rem;margin-bottom:4px;}
+
+  /* ---------- menu list ---------- */
+  .types{display:flex;flex-direction:column;gap:11px;margin-top:12px;}
+  .typebtn{
+    display:flex;align-items:center;gap:13px;border:3px solid #f0e6d6;
+    background:var(--paper);border-radius:20px;padding:13px 15px;cursor:pointer;
+    font-family:inherit;font-size:1.18rem;font-weight:600;color:var(--ink);
+    transition:transform .12s,border-color .12s;text-align:left;
+  }
+  .typebtn:active{transform:scale(.97);}
+  .typebtn .te{font-size:2rem;}
+  .typebtn .ta{margin-left:auto;font-size:1.5rem;opacity:.45;}
+  .playall{
+    border:none;color:#fff;border-radius:20px;padding:16px;cursor:pointer;
+    font-family:'Itim',cursive;font-size:1.45rem;width:100%;box-shadow:var(--shadow);
+    margin-top:4px;
+  }
+  .playall:active{transform:translateY(4px);}
+
+  /* ---------- quiz ---------- */
+  .hud{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .progwrap{flex:1;background:#fff;border-radius:99px;height:20px;overflow:hidden;box-shadow:var(--shadow);}
+  .progbar{height:100%;background:linear-gradient(90deg,#ffd84d,var(--gold));border-radius:99px;
+    transition:width .4s cubic-bezier(.3,1,.4,1);width:0;}
+  .scorechip{background:#fff;border-radius:99px;padding:6px 14px;font-weight:700;
+    box-shadow:var(--shadow);font-size:1.1rem;white-space:nowrap;}
+
+  .card{
+    background:#fff;border-radius:28px;padding:20px 16px 24px;box-shadow:var(--shadow);
+    text-align:center;
+  }
+  .qtag{display:inline-block;background:var(--paper);border-radius:99px;padding:5px 16px;
+    font-size:.95rem;color:#9a8a72;font-weight:600;margin-bottom:6px;}
+  .prompt{font-family:'Itim',cursive;font-size:1.5rem;line-height:1.35;margin-bottom:8px;}
+  .speakbtn{
+    border:none;background:var(--paper);border-radius:99px;padding:9px 20px;
+    font-family:inherit;font-size:1.05rem;font-weight:700;color:var(--math-d);
+    cursor:pointer;margin-bottom:14px;box-shadow:0 .28rem 0 rgba(0,0,0,.12);
+    transition:transform .1s;
+  }
+  .speakbtn:active{transform:translateY(3px);box-shadow:0 .05rem 0 rgba(0,0,0,.12);}
+  .speakbtn.speaking{animation:pulse 1s ease-in-out infinite;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.07);}}
+  .stage{
+    background:var(--paper);border-radius:22px;padding:18px 12px;margin-bottom:16px;
+    min-height:120px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;
+    gap:6px 8px;font-size:2.9rem;line-height:1;
+  }
+  .stage .op{font-size:2.2rem;color:#bba; margin:0 4px;}
+  .bigshape{font-size:6rem;}
+  .seqnum{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:58px;height:58px;border-radius:16px;background:#fff;border:3px solid #ecdfca;
+    font-family:'Itim',cursive;font-size:2rem;font-weight:700;
+  }
+  .seqnum.miss{background:var(--gold);color:#fff;border-color:var(--math-d);
+    box-shadow:0 0 0 5px rgba(255,200,61,.35);}
+  .grp{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;
+    padding:8px;border-radius:16px;background:#fff;border:3px solid #ecdfca;font-size:2rem;}
+
+  .choices{display:grid;gap:11px;}
+  .choices.c2{grid-template-columns:1fr 1fr;}
+  .choices.c3{grid-template-columns:1fr 1fr 1fr;}
+  .choices.c4{grid-template-columns:1fr 1fr;}
+  .choice{
+    border:4px solid #ece0cc;background:#fff;border-radius:20px;padding:14px 8px;
+    cursor:pointer;font-family:'Itim',cursive;font-size:2rem;color:var(--ink);
+    transition:transform .1s;min-height:74px;display:flex;align-items:center;
+    justify-content:center;gap:6px;flex-wrap:wrap;
+  }
+  .choice .cw{font-family:'Mali',sans-serif;font-size:1.4rem;font-weight:600;}
+  .choice:active{transform:scale(.95);}
+  .choice.right{border-color:var(--logic-d);background:#e7f8e8;animation:bounce .5s;}
+  .choice.wrong{border-color:var(--thai-d);background:#ffe7ec;animation:shake .4s;}
+  .choice.dim{opacity:.4;}
+  @keyframes bounce{0%,100%{transform:none;}40%{transform:scale(1.12);}}
+  @keyframes shake{0%,100%{transform:none;}20%,60%{transform:translateX(-9px);}40%,80%{transform:translateX(9px);}}
+
+  .feedback{
+    text-align:center;font-family:'Itim',cursive;font-size:1.6rem;margin-top:14px;
+    min-height:48px;
+  }
+  .feedback.ok{color:var(--logic-d);}
+  .feedback.no{color:var(--thai-d);}
+  .nextbtn{
+    border:none;color:#fff;background:linear-gradient(160deg,#7ad083,var(--logic-d));
+    border-radius:20px;padding:14px 30px;font-family:'Itim',cursive;font-size:1.4rem;
+    cursor:pointer;box-shadow:var(--shadow);margin-top:6px;
+  }
+  .nextbtn:active{transform:translateY(4px);}
+
+  /* ---------- result ---------- */
+  .result{text-align:center;}
+  .result .big{font-size:5.5rem;animation:bob 2.6s ease-in-out infinite;}
+  .result h2{font-family:'Itim',cursive;font-size:2.3rem;margin:6px 0;}
+  .stars{font-size:3rem;margin:8px 0;letter-spacing:6px;}
+  .stars span{display:inline-block;animation:pop .5s backwards;}
+  .stars span:nth-child(2){animation-delay:.15s;}
+  .stars span:nth-child(3){animation-delay:.3s;}
+  .scoreline{font-size:1.4rem;margin:8px 0 16px;}
+  .rowbtn{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+
+  .votip{
+    background:#fff4cf;border:3px solid #f4d97a;border-radius:20px;
+    padding:14px 16px;margin-top:14px;font-size:1rem;line-height:1.6;color:#7a6326;
+  }
+  .votip b{color:#b9851a;}
+
+  .hide{display:none!important;}
+</style>
+</head>
+<body>
+<div class="sky" id="sky"></div>
+<div id="app"></div>
+
+<script>
+/* ========== AUDIO (no files needed) ========== */
+let AC;
+function tone(freqs,dur,type){
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    let t=AC.currentTime;
+    freqs.forEach((f,i)=>{
+      const o=AC.createOscillator(),g=AC.createGain();
+      o.type=type||'sine';o.frequency.value=f;
+      o.connect(g);g.connect(AC.destination);
+      const s=t+i*dur;
+      g.gain.setValueAtTime(.0001,s);
+      g.gain.exponentialRampToValueAtTime(.32,s+.03);
+      g.gain.exponentialRampToValueAtTime(.0001,s+dur);
+      o.start(s);o.stop(s+dur);
+    });
+  }catch(e){}
+}
+const sndRight=()=>tone([523,659,784,1047],.13,'triangle');
+const sndWrong=()=>tone([300,196],.18,'sine');
+const sndWin  =()=>tone([523,659,784,1047,784,1047],.16,'triangle');
+const sndTap  =()=>tone([660],.07,'square');
+
+/* ========== SPEECH — อ่านโจทย์ให้เด็กที่ยังอ่านไม่ได้ฟัง ========== */
+let VOICES=[], speakOn=true;
+function loadVoices(){try{VOICES=window.speechSynthesis.getVoices()||[];}catch(e){}}
+if(window.speechSynthesis){
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged=()=>{loadVoices();try{updateVoiceTip();}catch(e){}};
+}
+function pickVoice(lang){
+  if(!VOICES.length)loadVoices();
+  const l=lang.toLowerCase();
+  return VOICES.find(v=>v.lang&&v.lang.toLowerCase()===l)
+      || VOICES.find(v=>v.lang&&v.lang.toLowerCase().startsWith(l.slice(0,2)))
+      || null;
+}
+function stopSpeak(){try{window.speechSynthesis.cancel();}catch(e){}}
+function hasThaiVoice(){return !!pickVoice('th-TH');}
+function speakSeq(parts,onDone){
+  if(!speakOn||!window.speechSynthesis||!parts||!parts.length){if(onDone)onDone();return;}
+  stopSpeak();
+  /* เล่นเฉพาะส่วนที่มีเสียงของภาษานั้นจริง ๆ (กันอ่านเพี้ยน) */
+  const valid=parts.filter(p=>p.text&&pickVoice(p.lang||'th-TH'));
+  if(!valid.length){if(onDone)onDone();return;}
+  valid.forEach((p,i)=>{
+    const u=new SpeechSynthesisUtterance(p.text);
+    const lang=p.lang||'th-TH';
+    u.lang=lang;
+    const v=pickVoice(lang);
+    if(v)u.voice=v;
+    u.rate=p.rate||0.82;
+    u.pitch=1.15;
+    if(i===valid.length-1&&onDone)u.onend=onDone;
+    window.speechSynthesis.speak(u);
+  });
+}
+const stripEmoji=s=>s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2190}-\u{21FF}️‍]/gu,'').trim();
+function questionNarration(q){
+  const parts=[{text:q.prompt}];
+  if(q.sayExtra)parts.push({text:q.sayExtra.text,lang:q.sayExtra.lang});
+  if(q.speakChoices){
+    parts.push({text:'เลือกคำตอบ'});
+    q.choices.forEach(c=>{
+      const t=stripEmoji(c.cw||String(c.html||''));
+      if(t)parts.push({text:t,lang:q.choiceLang});
+    });
+  }
+  return parts;
+}
+
+/* ========== HELPERS ========== */
+const rnd=n=>Math.floor(Math.random()*n);
+const pick=a=>a[rnd(a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const rep=(s,n)=>Array(n).fill(s).join('');
+function uniqueNums(answer,count,min,max){
+  const set=new Set([answer]);
+  let guard=0;
+  while(set.size<count && guard++<200){
+    let v=min+rnd(max-min+1);
+    set.add(v);
+  }
+  return shuffle([...set]);
+}
+
+/* ========== DATA BANKS ========== */
+const COUNT_EMOJI=['🍎','🍌','🍓','⭐','🐟','🦋','🌸','🍪','🎈','🐢','🐝','🍇','🚗','🐥','🌻','🍩'];
+const THAI_DIGITS=['๐','๑','๒','๓','๔','๕','๖','๗','๘','๙','๑๐'];
+const SHAPES=[
+  {emo:'🔴',name:'วงกลม'},{emo:'🔺',name:'สามเหลี่ยม'},
+  {emo:'🟦',name:'สี่เหลี่ยม'},{emo:'⭐',name:'ดาว'},
+  {emo:'❤️',name:'หัวใจ'},{emo:'🔶',name:'ข้าวหลามตัด'}
+];
+/* word: emoji, thai word, starting consonant */
+const THAI_WORDS=[
+  {e:'🐱',w:'แมว',c:'ม'},{e:'🐶',w:'หมา',c:'ห'},{e:'🐭',w:'หนู',c:'ห'},
+  {e:'🐰',w:'กระต่าย',c:'ก'},{e:'🐘',w:'ช้าง',c:'ช'},{e:'🐟',w:'ปลา',c:'ป'},
+  {e:'🐍',w:'งู',c:'ง'},{e:'🐮',w:'วัว',c:'ว'},{e:'🐷',w:'หมู',c:'ห'},
+  {e:'🐔',w:'ไก่',c:'ก'},{e:'🥚',w:'ไข่',c:'ข'},{e:'🐦',w:'นก',c:'น'},
+  {e:'🏠',w:'บ้าน',c:'บ'},{e:'🚗',w:'รถ',c:'ร'},{e:'🌟',w:'ดาว',c:'ด'},
+  {e:'🌳',w:'ต้นไม้',c:'ต'},{e:'💧',w:'น้ำ',c:'น'},{e:'🔥',w:'ไฟ',c:'ฟ'},
+  {e:'🚪',w:'ประตู',c:'ป'},{e:'✏️',w:'ดินสอ',c:'ด'},{e:'🎒',w:'กระเป๋า',c:'ก'},
+  {e:'👒',w:'หมวก',c:'ห'},{e:'🍌',w:'กล้วย',c:'ก'},{e:'🍊',w:'ส้ม',c:'ส'},
+  {e:'👁️',w:'ตา',c:'ต'},{e:'✋',w:'มือ',c:'ม'},{e:'🦷',w:'ฟัน',c:'ฟ'},
+  {e:'🌧️',w:'ฝน',c:'ฝ'},{e:'📕',w:'หนังสือ',c:'ห'},{e:'🧦',w:'ถุงเท้า',c:'ถ'}
+];
+const THAI_LETTERS=['ก','ข','ค','ง','จ','ช','ด','ต','บ','ป','ผ','ฝ','พ','ฟ','ม','ย','ร','ว','ส','ห','ถ','น'];
+/* english: emoji + word */
+const ENG_WORDS=[
+  {e:'🐱',w:'cat'},{e:'🐶',w:'dog'},{e:'🐟',w:'fish'},{e:'🐦',w:'bird'},
+  {e:'🐘',w:'elephant'},{e:'🐰',w:'rabbit'},{e:'🦁',w:'lion'},{e:'🐯',w:'tiger'},
+  {e:'🐻',w:'bear'},{e:'🐸',w:'frog'},{e:'🐷',w:'pig'},{e:'🐮',w:'cow'},
+  {e:'🐵',w:'monkey'},{e:'🐴',w:'horse'},{e:'🍎',w:'apple'},{e:'🍌',w:'banana'},
+  {e:'🍊',w:'orange'},{e:'🍇',w:'grape'},{e:'🥛',w:'milk'},{e:'🍞',w:'bread'},
+  {e:'🥚',w:'egg'},{e:'☀️',w:'sun'},{e:'🌙',w:'moon'},{e:'⭐',w:'star'},
+  {e:'🌈',w:'rainbow'},{e:'🌳',w:'tree'},{e:'🌸',w:'flower'},{e:'🚗',w:'car'},
+  {e:'🚌',w:'bus'},{e:'✈️',w:'plane'},{e:'🚢',w:'ship'},{e:'🏠',w:'house'},
+  {e:'📖',w:'book'},{e:'✏️',w:'pencil'},{e:'⚽',w:'ball'},{e:'🎈',w:'balloon'},
+  {e:'👁️',w:'eye'},{e:'👃',w:'nose'},{e:'👂',w:'ear'},{e:'✋',w:'hand'},
+  {e:'🦶',w:'foot'},{e:'👄',w:'mouth'}
+];
+const PATTERN_SET=['🍎','🍌','🍓','🐱','🐶','⭐','🌸','🐝','🦋','🎈','🐢','🐟'];
+
+/* ========== QUESTION GENERATORS ========== */
+/* each returns {tag,prompt,stage(html),choices:[{html}],answer} */
+
+function qCount(){
+  const n=2+rnd(9), e=pick(COUNT_EMOJI);
+  return{
+    tag:'นับจำนวน',
+    prompt:'มีทั้งหมดกี่ชิ้น? ลองนับดูสิ',
+    stage:rep(e+' ',n),
+    choices:uniqueNums(n,3,1,10).map(v=>({html:v,val:v})),
+    answer:n
+  };
+}
+function qAdd(){
+  let a=1+rnd(5),b=1+rnd(5);
+  if(a+b>9){b=Math.max(1,9-a);}
+  const e=pick(COUNT_EMOJI),sum=a+b;
+  return{
+    tag:'บวกเลข',
+    prompt:'นับรวมกันได้เท่าไร?',
+    stage:`<span>${rep(e+' ',a)}</span><span class="op">➕</span><span>${rep(e+' ',b)}</span>`,
+    choices:uniqueNums(sum,3,2,10).map(v=>({html:v,val:v})),
+    answer:sum
+  };
+}
+function qCompare(){
+  let a=1+rnd(8),b=1+rnd(8);
+  while(b===a)b=1+rnd(8);
+  const ea=pick(COUNT_EMOJI),eb=pick(COUNT_EMOJI);
+  const big=a>b?'A':'B';
+  return{
+    tag:'เปรียบเทียบ',
+    prompt:'กลุ่มไหนมีของ "มากกว่า"?',
+    stage:`<div class="grp">${rep(ea+' ',a)}</div><span class="op">เทียบ</span><div class="grp">${rep(eb+' ',b)}</div>`,
+    choices:[{html:'⬅️',cw:'กลุ่มซ้าย',val:'A'},{html:'➡️',cw:'กลุ่มขวา',val:'B'}],
+    answer:big
+  };
+}
+function qMissing(){
+  const start=1+rnd(6);
+  const seq=[start,start+1,start+2,start+3,start+4];
+  const missIdx=1+rnd(3);
+  const ans=seq[missIdx];
+  const stage=seq.map((v,i)=>
+    i===missIdx?'<span class="seqnum miss">?</span>'
+              :`<span class="seqnum">${v}</span>`).join(' ');
+  return{
+    tag:'เติมเลขที่หาย',
+    prompt:'เลขอะไรหายไปจากลำดับ?',
+    stage,
+    choices:uniqueNums(ans,3,1,12).map(v=>({html:v,val:v})),
+    answer:ans
+  };
+}
+function qShape(){
+  const s=pick(SHAPES);
+  const others=shuffle(SHAPES.filter(x=>x.name!==s.name)).slice(0,2);
+  return{
+    tag:'รูปทรง',
+    prompt:'นี่คือรูปอะไร?',
+    stage:`<span class="bigshape">${s.emo}</span>`,
+    choices:shuffle([s,...others]).map(x=>({html:'',cw:x.name,val:x.name})),
+    answer:s.name,
+    speakChoices:true
+  };
+}
+function qThaiNumeral(){
+  const n=1+rnd(10);
+  return{
+    tag:'เลขไทย',
+    prompt:`เลขไทยของเลข ${n} คือข้อใด?`,
+    stage:`<span class="bigshape">${n}</span>`,
+    choices:shuffle([n,...uniqueNums(n,3,1,10).filter(v=>v!==n).slice(0,2)])
+            .map(v=>({html:THAI_DIGITS[v],val:v})),
+    answer:n
+  };
+}
+
+function qThaiConsonant(){
+  const word=pick(THAI_WORDS);
+  const wrong=shuffle(THAI_LETTERS.filter(l=>l!==word.c)).slice(0,2);
+  return{
+    tag:'พยัญชนะต้น',
+    prompt:'คำนี้ขึ้นต้นด้วยพยัญชนะตัวใด?',
+    stage:`<span class="bigshape">${word.e}</span><br><span style="font-size:1.6rem;color:#9a8a72">${word.w}</span>`,
+    choices:shuffle([word.c,...wrong]).map(c=>({html:c,val:c})),
+    answer:word.c,
+    sayExtra:{text:'รูปนี้คือ '+word.w}
+  };
+}
+function qThaiMatch(){
+  const word=pick(THAI_WORDS);
+  const wrong=shuffle(THAI_WORDS.filter(x=>x.w!==word.w)).slice(0,2);
+  return{
+    tag:'จับคู่ตัวอักษร',
+    prompt:`พยัญชนะ "${word.c}" ตรงกับรูปใด?`,
+    stage:`<span class="bigshape">${word.c}</span>`,
+    choices:shuffle([word,...wrong]).map(x=>({html:x.e,cw:x.w,val:x.w})),
+    answer:word.w,
+    speakChoices:true
+  };
+}
+
+function qEngVocab(){
+  const word=pick(ENG_WORDS);
+  const wrong=shuffle(ENG_WORDS.filter(x=>x.w!==word.w)).slice(0,2);
+  return{
+    tag:'คำศัพท์',
+    prompt:'รูปนี้ภาษาอังกฤษเรียกว่าอะไร?',
+    stage:`<span class="bigshape">${word.e}</span>`,
+    choices:shuffle([word,...wrong]).map(x=>({html:'',cw:x.w,val:x.w})),
+    answer:word.w,
+    speakChoices:true,
+    choiceLang:'en-US'
+  };
+}
+function qEngFirst(){
+  const word=pick(ENG_WORDS);
+  const first=word.w[0].toUpperCase();
+  const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  const wrong=shuffle(AZ.filter(l=>l!==first)).slice(0,2);
+  return{
+    tag:'ตัวอักษรแรก',
+    prompt:'คำนี้ขึ้นต้นด้วยตัวอักษรใด?',
+    stage:`<span class="bigshape">${word.e}</span><br><span style="font-size:1.5rem;color:#9a8a72">${word.w}</span>`,
+    choices:shuffle([first,...wrong]).map(l=>({html:l,val:l})),
+    answer:first,
+    sayExtra:{text:word.w,lang:'en-US'}
+  };
+}
+
+function qPattern(){
+  const a=pick(PATTERN_SET);
+  let b=pick(PATTERN_SET);while(b===a)b=pick(PATTERN_SET);
+  const styles=[[a,b,a,b,a,b],[a,a,b,a,a,b],[a,b,b,a,b,b]];
+  const seq=pick(styles);
+  const ans=seq[5];
+  const shown=seq.slice(0,5).join(' ')+' ❓';
+  const wrong=shuffle(PATTERN_SET.filter(x=>x!==ans)).slice(0,2);
+  return{
+    tag:'ลำดับถัดไป',
+    prompt:'รูปอะไรควรอยู่ต่อไป?',
+    stage:shown,
+    choices:shuffle([ans,...wrong]).map(x=>({html:x,val:x})),
+    answer:ans
+  };
+}
+function qOdd(){
+  const same=pick(PATTERN_SET);
+  let diff=pick(PATTERN_SET);while(diff===same)diff=pick(PATTERN_SET);
+  const items=[same,same,same,diff];
+  const sh=shuffle(items.map((e,i)=>({e,isOdd:e===diff})));
+  return{
+    tag:'หาสิ่งที่ต่าง',
+    prompt:'อันไหน "ไม่เหมือน" เพื่อน?',
+    stage:'🔎',
+    choices:sh.map((x,i)=>({html:x.e,val:i,odd:x.isOdd})),
+    answer:sh.findIndex(x=>x.isOdd)
+  };
+}
+
+/* ========== SUBJECT CONFIG ========== */
+const SUBJECTS={
+  math:{name:'คณิตศาสตร์',emo:'🔢',color:'math',cls:'s-math',
+    sub:'นับเลข จับคู่ บวกเลข',
+    types:[
+      {id:'count',emo:'🍎',name:'นับจำนวน',gen:qCount},
+      {id:'add',emo:'➕',name:'บวกเลข',gen:qAdd},
+      {id:'compare',emo:'⚖️',name:'มากกว่า–น้อยกว่า',gen:qCompare},
+      {id:'missing',emo:'🔢',name:'เติมเลขที่หาย',gen:qMissing},
+      {id:'shape',emo:'🔺',name:'รูปทรง',gen:qShape},
+      {id:'thnum',emo:'๕',name:'เลขไทย',gen:qThaiNumeral}
+    ]},
+  thai:{name:'ภาษาไทย',emo:'ก',color:'thai',cls:'s-thai',
+    sub:'พยัญชนะ จับคู่ตัวอักษร',
+    types:[
+      {id:'tcon',emo:'🐱',name:'พยัญชนะต้นของคำ',gen:qThaiConsonant},
+      {id:'tmatch',emo:'🔤',name:'จับคู่ตัวอักษรกับรูป',gen:qThaiMatch}
+    ]},
+  eng:{name:'ภาษาอังกฤษ',emo:'A',color:'eng',cls:'s-eng',
+    sub:'คำศัพท์ ตัวอักษร',
+    types:[
+      {id:'evoc',emo:'🦁',name:'คำศัพท์จากรูป',gen:qEngVocab},
+      {id:'efirst',emo:'🔡',name:'ตัวอักษรแรก',gen:qEngFirst}
+    ]},
+  logic:{name:'เชาวน์ปัญญา',emo:'🧩',color:'logic',cls:'s-logic',
+    sub:'หาลำดับ หาสิ่งที่ต่าง',
+    types:[
+      {id:'pat',emo:'🔁',name:'ลำดับถัดไป',gen:qPattern},
+      {id:'odd',emo:'🔎',name:'หาสิ่งที่ต่าง',gen:qOdd}
+    ]}
+};
+const ROUND=30;
+
+/* ========== STATE ========== */
+let state={};
+const app=document.getElementById('app');
+
+/* ========== DECORATION ========== */
+(function(){
+  const deco=['⭐','🎈','☁️','🌈','✨','🍭','🪁','🌸'];
+  const sky=document.getElementById('sky');
+  for(let i=0;i<9;i++){
+    const s=document.createElement('span');
+    s.textContent=deco[i%deco.length];
+    s.style.left=(5+Math.random()*90)+'%';
+    s.style.top=(2+Math.random()*92)+'%';
+    s.style.animationDelay=(Math.random()*7)+'s';
+    s.style.fontSize=(1.8+Math.random()*1.8)+'rem';
+    sky.appendChild(s);
+  }
+})();
+
+/* ========== SCREENS ========== */
+function renderHome(){
+  state={screen:'home'};
+  app.innerHTML=`
+    <div class="screen">
+      <div class="hero">
+        <div class="mascot">🦉</div>
+        <h1>ห้องเรียนหรรษา</h1>
+        <p>แบบฝึกหัดอนุบาล 2 · เลือกวิชาที่อยากเล่นเลย!</p>
+      </div>
+      <div class="grid">
+        ${Object.entries(SUBJECTS).map(([k,s])=>`
+          <button class="subj ${s.cls}" data-subj="${k}">
+            <span class="emo">${s.emo}</span>
+            <span class="nm">${s.name}</span>
+            <span class="sub">${s.sub}</span>
+          </button>`).join('')}
+      </div>
+      <div class="panel" style="text-align:center">
+        <h2>🌟 เล่นยังไง?</h2>
+        <p style="color:#7a6a55">เลือกวิชา → เลือกแบบฝึกหัด → ตอบคำถาม 30 ข้อ<br>ฟังเสียงอ่านโจทย์ 🔊 แล้วตอบ · ตอบถูกได้ดาวสะสม 3 ดวง!</p>
+      </div>
+      <div class="votip hide" id="voicetip">
+        <b>🔊 อยากให้มีเสียงอ่านภาษาไทย?</b>
+        เครื่องนี้ยังไม่มีเสียงภาษาไทย — ใช้บน <b>แท็บเล็ต/มือถือ</b> จะมีเสียงไทยให้อัตโนมัติ
+        ส่วนบน <b>Windows</b> ให้เปิด Settings → เวลาและภาษา → ภาษา → เพิ่ม “ไทย” แล้วติดตั้งส่วน Speech
+        (ระหว่างนี้เสียงภาษาอังกฤษและตัวเลขยังอ่านได้ปกติ)
+      </div>
+    </div>`;
+  document.querySelectorAll('.subj').forEach(b=>
+    b.onclick=()=>{sndTap();renderSubject(b.dataset.subj);});
+  updateVoiceTip();
+}
+function updateVoiceTip(){
+  const tip=document.getElementById('voicetip');
+  if(!tip)return;
+  tip.classList.toggle('hide', !window.speechSynthesis || hasThaiVoice());
+}
+
+function renderSubject(key){
+  state={screen:'subject',subjKey:key};
+  const s=SUBJECTS[key];
+  app.innerHTML=`
+    <div class="screen">
+      <div class="topbar">
+        <button class="iconbtn" id="back">⬅️ กลับ</button>
+        <strong style="font-size:1.3rem">${s.emo} ${s.name}</strong>
+      </div>
+      <div class="panel">
+        <h2>เลือกแบบฝึกหัด</h2>
+        <p style="color:#7a6a55">แตะที่แบบฝึกหัดเพื่อเริ่มเล่น</p>
+        <div class="types">
+          ${s.types.map(t=>`
+            <button class="typebtn" data-type="${t.id}">
+              <span class="te">${t.emo}</span><span>${t.name}</span><span class="ta">▶</span>
+            </button>`).join('')}
+        </div>
+        <button class="playall ${s.cls}" id="all">🎲 เล่นรวมทุกแบบ</button>
+      </div>
+    </div>`;
+  document.getElementById('back').onclick=()=>{sndTap();renderHome();};
+  document.querySelectorAll('.typebtn').forEach(b=>
+    b.onclick=()=>{sndTap();startQuiz(key,b.dataset.type);});
+  document.getElementById('all').onclick=()=>{sndTap();startQuiz(key,'__all__');};
+}
+
+function startQuiz(subjKey,typeId){
+  const s=SUBJECTS[subjKey];
+  const gens = typeId==='__all__' ? s.types.map(t=>t.gen) :
+               [s.types.find(t=>t.id===typeId).gen];
+  state={screen:'quiz',subjKey,typeId,gens,i:0,score:0,answered:false};
+  nextQuestion();
+}
+
+function nextQuestion(){
+  state.i++;
+  state.answered=false;
+  const gen=pick(state.gens);
+  state.q=gen();
+  renderQuiz();
+}
+
+function renderQuiz(){
+  const s=SUBJECTS[state.subjKey], q=state.q;
+  const pct=((state.i-1)/ROUND)*100;
+  const n=q.choices.length;
+  const ccls=n===2?'c2':n===3?'c3':'c4';
+  app.innerHTML=`
+    <div class="screen">
+      <div class="hud">
+        <button class="iconbtn" id="back">⬅️</button>
+        <div class="progwrap"><div class="progbar" id="pb"></div></div>
+        <button class="iconbtn" id="mute" title="เปิด/ปิดเสียงพูด">${speakOn?'🔊':'🔇'}</button>
+        <div class="scorechip">⭐ ${state.score}/${ROUND}</div>
+      </div>
+      <div class="card">
+        <div class="qtag">${s.emo} ${q.tag} · ข้อ ${state.i}/${ROUND}</div>
+        <div class="prompt">${q.prompt}</div>
+        <button class="speakbtn" id="replay">🔊 ฟังโจทย์อีกครั้ง</button>
+        <div class="stage">${q.stage}</div>
+        <div class="choices ${ccls}" id="choices">
+          ${q.choices.map((c,idx)=>`
+            <button class="choice" data-idx="${idx}">
+              ${c.html!==''?`<span>${c.html}</span>`:''}
+              ${c.cw?`<span class="cw">${c.cw}</span>`:''}
+            </button>`).join('')}
+        </div>
+        <div class="feedback" id="fb"></div>
+      </div>
+    </div>`;
+  requestAnimationFrame(()=>{document.getElementById('pb').style.width=pct+'%';});
+  document.getElementById('back').onclick=()=>{sndTap();stopSpeak();renderSubject(state.subjKey);};
+  document.querySelectorAll('.choice').forEach(b=>
+    b.onclick=()=>chooseAnswer(parseInt(b.dataset.idx)));
+
+  const replay=document.getElementById('replay');
+  const narr=questionNarration(q);
+  const playNarr=()=>{
+    if(!speakOn)return;
+    replay.classList.add('speaking');
+    speakSeq(narr,()=>replay.classList.remove('speaking'));
+  };
+  replay.onclick=()=>{sndTap();playNarr();};
+  document.getElementById('mute').onclick=function(){
+    speakOn=!speakOn;
+    this.textContent=speakOn?'🔊':'🔇';
+    if(!speakOn){stopSpeak();replay.classList.remove('speaking');}
+    else playNarr();
+  };
+  /* อ่านโจทย์อัตโนมัติเมื่อขึ้นข้อใหม่ */
+  setTimeout(playNarr,300);
+}
+
+function chooseAnswer(idx){
+  if(state.answered)return;
+  state.answered=true;
+  const q=state.q;
+  const chosen=q.choices[idx];
+  const correct = ('val' in chosen) ? chosen.val===q.answer : idx===q.answer;
+  const btns=document.querySelectorAll('.choice');
+  const fb=document.getElementById('fb');
+
+  btns.forEach((b,i)=>{
+    b.disabled=true;
+    const c=q.choices[i];
+    const isCorrect = ('val' in c)? c.val===q.answer : i===q.answer;
+    if(isCorrect)b.classList.add('right');
+    else if(i===idx)b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  let correctC=q.choices.find((c,i)=>('val' in c)?c.val===q.answer:i===q.answer);
+  let correctSay=stripEmoji(correctC?(correctC.cw||String(correctC.html||'')):'');
+  if(correct){
+    state.score++;
+    sndRight();
+    document.querySelector('.scorechip').textContent=`⭐ ${state.score}/${ROUND}`;
+    fb.className='feedback ok';
+    fb.innerHTML=pick(['เก่งมาก! 🎉','ถูกต้อง! 👏','สุดยอด! ⭐','ยอดเยี่ยม! 🌟']);
+    speakSeq([{text:'เก่งมาก ถูกต้อง'}]);
+  }else{
+    sndWrong();
+    fb.className='feedback no';
+    fb.innerHTML='ยังไม่ถูกนะ ลองดูคำตอบที่ถูกสีเขียว 💚';
+    speakSeq([{text:'ยังไม่ถูกนะ คำตอบที่ถูกคือ'},
+              {text:correctSay,lang:q.choiceLang}]);
+  }
+  const nb=document.createElement('button');
+  nb.className='nextbtn';
+  nb.textContent = state.i>=ROUND ? '🏁 ดูผลคะแนน' : 'ข้อต่อไป ➡️';
+  nb.onclick=()=>{sndTap(); state.i>=ROUND?renderResult():nextQuestion();};
+  fb.appendChild(document.createElement('br'));
+  fb.appendChild(nb);
+}
+
+function renderResult(){
+  const sc=state.score, s=SUBJECTS[state.subjKey];
+  const stars = sc>=ROUND*0.9?3 : sc>=ROUND*0.6?2 : sc>=ROUND*0.3?1 : 0;
+  let face,msg;
+  if(stars===3){face='🏆';msg='เยี่ยมที่สุด! เก่งมากเลย';}
+  else if(stars===2){face='🎉';msg='เก่งมาก! ทำได้ดีจริง ๆ';}
+  else if(stars===1){face='😊';msg='ดีมาก! ฝึกอีกนิดเก่งแน่';}
+  else{face='💪';msg='ไม่เป็นไรนะ ลองใหม่อีกครั้ง!';}
+  sndWin();
+  stopSpeak();
+  setTimeout(()=>speakSeq([{text:msg+' ได้คะแนน '+sc+' จาก '+ROUND+' ข้อ'}]),500);
+  app.innerHTML=`
+    <div class="screen">
+      <div class="card result">
+        <div class="big">${face}</div>
+        <h2>${msg}</h2>
+        <div class="stars">
+          ${[0,1,2].map(i=>`<span>${i<stars?'⭐':'☆'}</span>`).join('')}
+        </div>
+        <div class="scoreline">ได้คะแนน <b>${sc}</b> จาก <b>${ROUND}</b> ข้อ</div>
+        <div class="rowbtn">
+          <button class="nextbtn" id="again">🔄 เล่นอีกครั้ง</button>
+          <button class="iconbtn" id="menu">📚 เลือกแบบอื่น</button>
+          <button class="iconbtn" id="home">🏠 หน้าแรก</button>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('again').onclick=()=>{sndTap();stopSpeak();startQuiz(state.subjKey,state.typeId);};
+  document.getElementById('menu').onclick=()=>{sndTap();stopSpeak();renderSubject(state.subjKey);};
+  document.getElementById('home').onclick=()=>{sndTap();stopSpeak();renderHome();};
+}
+
+/* ========== GO ========== */
+renderHome();
+</script>
+</body>
+</html>
